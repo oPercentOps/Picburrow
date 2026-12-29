@@ -123,6 +123,8 @@
   .check :global(svg) { width: 16px; height: 16px; padding: 2px; border-radius: 50%; border: 2px solid var(--viewer-text);
     color: transparent; filter: drop-shadow(var(--shadow-on-photo)); box-sizing: content-box; }
   .cell:hover .check, .check:focus-visible, .picking .check { opacity: 1; }
+  /* touch: the hidden circle must not take a tap meant for a small tile; a long-press starts picking */
+  @media (hover: none) { .cell:not(.picking) .check { pointer-events: none; } }
   .picked .check :global(svg) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); filter: none; }
   .picked .tile { inset: 8px; outline: 3px solid var(--accent); }
   @media (max-width: 767px) { .day { padding-inline: var(--space-4); } }

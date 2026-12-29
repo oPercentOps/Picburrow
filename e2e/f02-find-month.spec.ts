@@ -12,7 +12,9 @@ test('F02-H1 scrubber: keyboard End jumps to the oldest month, Home back to the 
   await expect(page.getByRole('heading', { level: 2, name: /Dec 31, 2025/ })).toBeInViewport(); // oldest month: the page can't scroll it to the very top
   await page.screenshot({ path: `${SHOTS}/S03-scrubbed.png` });
   await page.keyboard.press('Home');
-  await expect(slider).toHaveAttribute('aria-valuetext', 'November 2026');
+  // newest month: the dateless fixture videos are dated by file time, so it is the month the fixtures were made
+  const made = statSync(`${LIB}/DCIM/Camera/VID_20261015.mp4`).mtime.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+  await expect(slider).toHaveAttribute('aria-valuetext', made);
   await axe(page);
 });
 

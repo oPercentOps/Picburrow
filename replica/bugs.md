@@ -6,8 +6,8 @@ Bugs found earlier, while building, are in `replica/build-log.md`.
 | | open | fixed |
 | --- | --- | --- |
 | S1 | 0 | 2 |
-| S2 | 0 | 3 |
-| S3 | 0 | 6 |
+| S2 | 0 | 4 |
+| S3 | 0 | 7 |
 | S4 | 0 | 0 |
 
 ### BUG-001: right after setup the library looks empty and idle
@@ -180,6 +180,36 @@ Expected: a way in (the design spec had a "More" item in the bottom bar).
 Actual: the bottom bar had Photos, Folders, Albums, Search, and nothing else; the sidebar with the rest is desktop-only. Present since milestone 2; found while screenshotting the new Trash page on a phone.
 Evidence: `N-1 BUG-011` (phone project).
 Status: fixed (a fifth "More" item opens a page with the rest and Sign out).
+
+### BUG-012: portrait photos and videos are cut off on a landscape screen
+
+- Severity: S2 (the top and bottom of every portrait photo or video are hidden)
+- Flow / case: F03 viewer
+- Screen: S04 viewer, any landscape screen (tablet, laptop, desktop) shorter than the photo's preview
+- Build: 33409d5  Browser / device: reported by the owner on a landscape tablet; reproduced in Chromium at 1024x768
+
+Steps
+1. Open a portrait photo (a 1080x1920 fixture) at 1024x768.
+
+Expected: the whole photo, as tall as the screen.
+Actual: the photo was drawn about 1,820 px tall and cropped to the middle 768. The viewer's grid had auto-sized rows, so the row grew to the photo's height and `max-height: 100%` measured that row, not the screen. Phones in portrait were fine because the width limits the photo there first.
+Evidence: `F03-E7` (failed at 1,820 px before the fix).
+Status: fixed (the grid has one fixed row and column, so the photo and video are measured against the screen).
+
+### BUG-013: on a phone, tapping the middle of a small tile selects it instead of opening it
+
+- Severity: S3 (wrong action, undone by Clear; only tiles under about 92 px)
+- Flow / case: F01 / F04 grid on a phone
+- Screen: S03, S06 (< 768 px, touch)
+- Build: 33409d5  Browser / device: Chromium, iPhone 13 emulation
+
+Steps
+1. On a phone, open a folder whose grid has a tile about 80 px square. Tap its middle.
+
+Expected: the photo opens.
+Actual: it was selected. The select circle is invisible until hover, but its 44 px touch box still took taps, and on a tile that small it covers the middle. Found when the folder test's first tile became the small "No preview" one (the dateless fixture files are dated by the day the fixtures are made, so in December they sort first).
+Evidence: `F05-A5` (phone project; failed before the fix with the circle catching the tap).
+Status: fixed (on touch screens the hidden circle ignores taps until picking has started; a long-press still starts it).
 
 ## To check (not reproduced as bugs)
 
