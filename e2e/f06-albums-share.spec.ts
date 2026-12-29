@@ -143,6 +143,15 @@ test('F05-A3 long-press picks a photo on a phone @mobile', async ({ page }) => {
   await expect(bar).toBeHidden();
 });
 
+test('F05-A5 on a phone a tap on a tile\'s corner opens it; the hidden select circle does not catch it @mobile', async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 768, 'touch only');
+  await page.goto('/');
+  await expect(tiles(page).first()).toBeVisible();
+  await tiles(page).first().tap({ position: { x: 20, y: 20 } }); // inside the 44 px circle's box
+  await expect(viewer(page)).toBeVisible();
+  await expect(page.getByRole('toolbar', { name: 'Selected photos' })).toBeHidden();
+});
+
 test('F05-A4 add to album from the viewer', async ({ page }) => {
   const sept = (await api<any[]>(page, '/api/timeline?month=2026-09')).filter((t) => t.type === 'image');
   await page.goto(`/photos/${sept[0].id}`);

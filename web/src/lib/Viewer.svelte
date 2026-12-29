@@ -293,7 +293,8 @@
 
 <style>
   .viewer { position: fixed; inset: 0; z-index: 50; background: var(--viewer-bg); color: var(--viewer-text); outline: none; }
-  .stage { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; user-select: none; }
+  /* fixed tracks: with auto ones the row grows to a tall photo's height, so max-height: 100% never limits it */
+  .stage { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; touch-action: none; user-select: none; }
   .stage img, .stage video { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform var(--motion-fast) var(--motion-ease); }
   .stage video { width: 100%; height: 100%; }
   .msg { display: grid; justify-items: center; gap: var(--space-3); color: var(--viewer-text-muted); text-align: center; padding: var(--space-5); }

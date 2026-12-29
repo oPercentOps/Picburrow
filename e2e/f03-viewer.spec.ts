@@ -136,3 +136,20 @@ test('F03-R1 rotate turns the photo a quarter clockwise; the file is not touched
   expect((await page.request.patch('/api/assets', { data: { ids: [p.id], rotate: 270 } })).status()).toBe(200);
   expect((await api(page, `/api/assets/${p.id}`)).rotation).toBe(0);
 });
+
+test('F03-E7 a portrait photo fits a landscape tablet screen, not cropped', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  const months = await api<any[]>(page, '/api/timeline/buckets');
+  let tall: any;
+  for (const m of months) {
+    tall = (await api<any[]>(page, `/api/timeline?month=${m.month}`)).find((t) => t.type === 'image' && !t.err && t.h > 1.5 * t.w);
+    if (tall) break;
+  }
+  await page.goto(`/photos/${tall.id}`);
+  const img = viewer(page).getByRole('img');
+  await expect(img).toHaveJSProperty('complete', true);
+  const box = (await img.boundingBox())!;
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(768 + 1);
+  expect(box.height).toBeGreaterThan(700); // fills the height, not shrunk to a stamp
+});
